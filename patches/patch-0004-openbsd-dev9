@@ -1,0 +1,35 @@
+diff --git a/pcsx2/DEV9/AdapterUtils.cpp b/pcsx2/DEV9/AdapterUtils.cpp
+index a182e65..4e08afe 100644
+--- a/pcsx2/DEV9/AdapterUtils.cpp
++++ b/pcsx2/DEV9/AdapterUtils.cpp
+@@ -21,7 +21,7 @@
+ #include <sys/ioctl.h>
+ #include <string.h>
+ 
+-#if defined(__FreeBSD__) || (__APPLE__)
++#if defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__)
+ #include <sys/types.h>
+ #include <net/if_dl.h>
+ #include <sys/param.h>
+@@ -436,7 +436,7 @@ std::vector<IP_Address> AdapterUtils::GetGateways(const Adapter* adapter)
+ 	}
+ 	return collection;
+ }
+-#elif defined(__FreeBSD__) || defined(__APPLE__)
++#elif defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__)
+ std::vector<IP_Address> AdapterUtils::GetGateways(const Adapter* adapter)
+ {
+ 	if (adapter == nullptr)
+diff --git a/pcsx2/DEV9/InternalServers/DHCP_Server.cpp b/pcsx2/DEV9/InternalServers/DHCP_Server.cpp
+index fa8e913..15a7be0 100644
+--- a/pcsx2/DEV9/InternalServers/DHCP_Server.cpp
++++ b/pcsx2/DEV9/InternalServers/DHCP_Server.cpp
+@@ -9,7 +9,7 @@
+ #include <netinet/in.h>
+ #include <arpa/inet.h>
+ 
+-#if defined(__FreeBSD__) || (__APPLE__)
++#if defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__)
+ #include <sys/param.h>
+ #include <sys/sysctl.h>
+ #include <sys/socket.h>

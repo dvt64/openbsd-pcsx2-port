@@ -1,0 +1,23 @@
+$OpenBSD$
+
+Distfile has no .git.
+
+diff --git a/cmake/Pcsx2Utils.cmake b/cmake/Pcsx2Utils.cmake
+--- a/cmake/Pcsx2Utils.cmake
++++ b/cmake/Pcsx2Utils.cmake
+@@ -82,13 +82,8 @@
+ 			ERROR_QUIET)
+ 	endif()
+ 	if (NOT PCSX2_GIT_REV)
+-		EXECUTE_PROCESS(WORKING_DIRECTORY ${PROJECT_SOURCE_DIR} COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+-			OUTPUT_VARIABLE PCSX2_GIT_REV
+-			OUTPUT_STRIP_TRAILING_WHITESPACE
+-			ERROR_QUIET)
+-		if (NOT PCSX2_GIT_REV)
+-			set(PCSX2_GIT_REV "Unknown")
+-		endif()
++		set(PCSX2_GIT_REV "v2.6.3")
++		set(PCSX2_GIT_TAG "v2.6.3")
+ 	endif()
+ 
+ 	set(PCSX2_GIT_REV "${PCSX2_GIT_REV}" PARENT_SCOPE)

@@ -1,0 +1,31 @@
+diff --git a/pcsx2-qt/AutoUpdaterDialog.cpp b/pcsx2-qt/AutoUpdaterDialog.cpp
+--- a/pcsx2-qt/AutoUpdaterDialog.cpp
++++ b/pcsx2-qt/AutoUpdaterDialog.cpp
+@@ -51,6 +51,8 @@
+ #define UPDATE_PLATFORM_STR "Windows"
+ #elif defined(__linux__)
+ #define UPDATE_PLATFORM_STR "Linux"
++#elif defined(__OpenBSD__)
++#define UPDATE_PLATFORM_STR "OpenBSD"
+ #elif defined(__APPLE__)
+ #define UPDATE_PLATFORM_STR "MacOS"
+ #endif
+diff --git a/pcsx2-qt/QtHost.cpp b/pcsx2-qt/QtHost.cpp
+--- a/pcsx2-qt/QtHost.cpp
++++ b/pcsx2-qt/QtHost.cpp
+@@ -2018,11 +2018,11 @@
+ 
+ 	std::signal(signal, SIG_DFL);
+ 
+-	// MacOS is missing std::quick_exit() despite it being C++11...
+-#ifndef __APPLE__
+-	std::quick_exit(1);
+-#else
++	// MacOS/OpenBSD missing std::quick_exit() despite it being C++11...
++#if defined(__APPLE__) || defined(__OpenBSD__)
+ 	_Exit(1);
++#else
++	std::quick_exit(1);
+ #endif
+ }
+ 

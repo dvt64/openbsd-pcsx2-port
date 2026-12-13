@@ -1,0 +1,21 @@
+diff --git a/pcsx2/Input/SDLInputSource.cpp b/pcsx2/Input/SDLInputSource.cpp
+--- a/pcsx2/Input/SDLInputSource.cpp
++++ b/pcsx2/Input/SDLInputSource.cpp
+@@ -635,10 +636,15 @@
+ 
+ bool SDLInputSource::InitializeSubsystem()
+ {
++	// This SDL build may not have haptic.
+ 	if (!SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD | SDL_INIT_HAPTIC))
+ 	{
+-		Console.Error("SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD | SDL_INIT_HAPTIC) failed");
+-		return false;
++		Console.Warning("SDL_InitSubSystem(...|HAPTIC) failed (%s); retrying without haptic", SDL_GetError());
++		if (!SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD))
++		{
++			Console.Error("SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD) failed: %s", SDL_GetError());
++			return false;
++		}
+ 	}
+ 
+ 	SDL_SetLogOutputFunction(SDLLogCallback, nullptr);

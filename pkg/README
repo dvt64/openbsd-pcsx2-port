@@ -1,0 +1,16 @@
++-----------------------------------------------------------------------
+| Running ${PKGSTEM} on OpenBSD
++-----------------------------------------------------------------------
+
+JIT needs PT_OPENBSD_WXNEEDED (USE_WXNEEDED in the port).
+
+Run from a desktop session:
+
+    pcsx2-qt
+
+BIOS and memory cards: ~/.config/PCSX2
+
+Gamepad (Xbox Series / ujoy):
+  OpenBSD sdl3 is built with haptic and HIDAPI off. Patches retry SDL
+  init without haptic and add an Xbox mapping. In Controllers bind Pad 1
+  to SDL-0/...

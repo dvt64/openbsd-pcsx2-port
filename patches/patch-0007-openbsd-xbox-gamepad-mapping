@@ -1,0 +1,62 @@
+diff --git a/pcsx2/Input/SDLInputSource.cpp b/pcsx2/Input/SDLInputSource.cpp
+--- a/pcsx2/Input/SDLInputSource.cpp
++++ b/pcsx2/Input/SDLInputSource.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include <bit>
+ #include <cmath>
++#include <cstdio>
+ #include <VMManager.h>
+ 
+ static constexpr const char* CONTROLLER_DB_FILENAME = "game_controller_db.txt";
+@@ -655,6 +656,50 @@
+ 
+ 	// we should open the controllers as the connected events come in, so no need to do any more here
+ 	m_sdl_subsystem_initialized = true;
++
++#ifdef __OpenBSD__
++	// No HIDAPI, and game_controller_db has no OpenBSD Xbox lines.
++	{
++		int joy_count = 0;
++		if (SDL_JoystickID* joys = SDL_GetJoysticks(&joy_count))
++		{
++			for (int i = 0; i < joy_count; i++)
++			{
++				const SDL_JoystickID id = joys[i];
++				if (SDL_IsGamepad(id))
++					continue;
++
++				const Uint16 vid = SDL_GetJoystickVendorForID(id);
++				if (vid != 0x045e)
++					continue;
++
++				SDL_GUID guid = SDL_GetJoystickGUIDForID(id);
++				char guid_str[64] = {};
++				SDL_GUIDToString(guid, guid_str, sizeof(guid_str));
++				const char* name = SDL_GetJoystickNameForID(id);
++				if (!name || !*name)
++					name = "Xbox Controller";
++
++				char mapping[512];
++				std::snprintf(mapping, sizeof(mapping),
++					"%s,%s,"
++					"a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,back:b6,start:b7,"
++					"leftstick:b8,rightstick:b9,lefttrigger:a2,righttrigger:a5,"
++					"leftx:a0,lefty:a1,rightx:a3,righty:a4,"
++					"dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,"
++					"platform:OpenBSD,",
++					guid_str, name);
++
++				if (SDL_AddGamepadMapping(mapping) < 0)
++					Console.Warning("SDLInputSource: Could not add OpenBSD mapping for %s (%s): %s",
++						name, guid_str, SDL_GetError());
++				else
++					Console.WriteLn("SDLInputSource: Added OpenBSD gamepad mapping for %s [%s]", name, guid_str);
++			}
++			SDL_free(joys);
++		}
++	}
++#endif
+ 
+ 	int count;
+ 	char** mappings = SDL_GetGamepadMappings(&count);
